@@ -72,3 +72,11 @@ performance, touch controls and signed-in recovery require separate checks.
 
 Run the storage regression tests with Node 24 using
 `node --test tests/game-workspace.test.mjs`.
+
+## Desktop gameplay and recovery · December 15, 2026
+
+Drag the eyes or use the sliders to copy the target, then choose **Match pose**. The face now follows the app window size. Resizing the drawing buffer no longer expands the grid row.
+
+The desktop preview tiled the window, maximized it again and checked that the face stayed stable and its center remained visible. It also matched two poses, saved between challenges and reopened the file. To check sizing alone, open `tests/resize.html` in Chromium and look for PASS.
+
+These automated guest checks passed in a private Chromium preview at 1366 × 810 with both an NVIDIA RTX PRO 6000 and SwiftShader software rendering. A separate WebGL probe identified each renderer. The checks cover this workflow and do not measure frame rate or establish phone, XR or signed-in compatibility. Guest saves last only in the current tab. Download a copy from Files before closing it.

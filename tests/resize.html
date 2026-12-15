@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Expression Puppet canvas resize regression</title>
+<link rel="stylesheet" href="../style.css">
+<output>Running</output>
+<section class="puppet-view">
+  <div class="puppet-shell">
+    <div class="puppet-stage"><canvas class="puppet-face" width="560" height="420"></canvas></div>
+    <div class="puppet-side" style="height:760px">Controls</div>
+  </div>
+</section>
+<script>
+  const view = document.querySelector('.puppet-view');
+  const face = document.querySelector('.puppet-face');
+  const result = document.querySelector('output');
+  // Mirror the renderer updating the drawing buffer from the layout box.
+  for (const scale of [1, 2]) {
+    for (const width of [1294, 634, 1294, 390, 1294]) {
+      view.style.width = width + 'px';
+      const heights = [];
+      for (let frame = 0; frame < 8; frame++) {
+        const rect = face.getBoundingClientRect();
+        heights.push(rect.height);
+        face.width = Math.floor(rect.width) * scale;
+        face.height = Math.floor(rect.height) * scale;
+      }
+      const rect = face.getBoundingClientRect();
+      if (Math.max(...heights) - Math.min(...heights) > 1 ||
+          rect.height < 210 || rect.height > 720 || rect.width > width ||
+          (width < 768 && rect.width < width - 40)) {
+        result.textContent = 'FAIL at ' + width + 'px, scale ' + scale;
+        throw Error(result.textContent);
+      }
+    }
+  }
+  result.textContent = 'PASS';
+</script>

@@ -1,17 +1,19 @@
+.puppet-view{container-type:inline-size;width:100%;min-width:0}
 .puppet-shell{display:grid;grid-template-columns:minmax(280px,1.2fr) minmax(260px,.8fr);gap:12px;padding:12px;background:#f1edf7;color:#241f2e;overflow:auto;box-sizing:border-box}
 .puppet-header,.puppet-toolbar,.puppet-controls,.puppet-save-fields,.puppet-slots{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .puppet-header{grid-column:1/-1;justify-content:space-between}
 .puppet-heading{margin:0;font-size:22px}
 .puppet-subtitle{margin:2px 0 0;color:#5e5669;font-size:14px}
-.puppet-stage{position:relative;min-height:340px;border:1px solid #8d819d;background:#fff;display:flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
-.puppet-face{width:100%;height:100%;touch-action:none;display:block}
+.puppet-stage{position:relative;align-self:start;width:100%;box-sizing:border-box;aspect-ratio:4/3;min-height:340px;border:1px solid #8d819d;background:#fff;display:flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
+/* Backing-store size follows the stage and must never size the grid row. */
+.puppet-face{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .puppet-side{display:flex;flex-direction:column;gap:10px}
 .puppet-rive-pending,.puppet-warning{padding:8px 12px;border:1px solid #9b7b35;background:#fff4d5;color:#5f4818;border-radius:4px}
 .puppet-warning[hidden],.puppet-slot[hidden]{display:none}
 .puppet-target{display:grid;gap:6px}
-.puppet-target canvas{display:block;width:100%;max-width:280px;height:auto;border:1px solid #8d819d;border-radius:6px}
+.puppet-target canvas{display:block;aspect-ratio:4/3;box-sizing:border-box;width:100%;max-width:280px;height:auto;border:1px solid #8d819d;border-radius:6px}
 .puppet-target-text{font-size:13px;line-height:1.35}
-.puppet-control{display:grid;grid-template-columns:84px minmax(110px,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.puppet-control{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
 .puppet-control input{width:100%}
 .puppet-control output{text-align:right;font-variant-numeric:tabular-nums}
 .puppet-toolbar button,.puppet-controls button,.puppet-slots button,.puppet-save-fields button{min-height:38px;padding:4px 12px;font-size:14px;border-radius:4px;cursor:pointer}
@@ -25,23 +27,23 @@
 .puppet-settings:not([open])>:not(summary),.puppet-help:not([open])>:not(summary),.puppet-save:not([open])>.puppet-save-fields{display:none}
 
 /* Tier 1: Phone / Compact Display (< 768px) */
-@media(max-width:767px){
-  .puppet-shell{grid-template-columns:1fr;padding:6px;gap:8px}
+@container (max-width:767px){
+  .puppet-shell{grid-template-columns:minmax(0,1fr);padding:6px;gap:8px}
   .puppet-stage{min-height:260px}
   .puppet-toolbar button,.puppet-controls button,.puppet-slots button,.puppet-save-fields button{min-height:44px;flex:1 1 calc(50% - 6px)}
-  .puppet-control{grid-template-columns:72px minmax(100px,1fr) 38px}
+  .puppet-control{grid-template-columns:72px minmax(0,1fr) 38px}
   .puppet-save-fields{flex-direction:column;align-items:stretch}
   .puppet-save-fields input{width:100%;min-width:0}
 }
 
 /* Tier 2: Full 1080p Desktop Display (1024px - 2559px) */
-@media(min-width:1024px) and (max-width:2559px){
+@container (min-width:1024px) and (max-width:2559px){
   .puppet-shell{max-width:1600px;margin:0 auto;padding:16px;gap:16px;grid-template-columns:minmax(380px,1.2fr) minmax(300px,.8fr)}
   .puppet-heading{font-size:24px}
 }
 
 /* Tier 3: Complete 4K UHD Display (>= 2560px) */
-@media(min-width:2560px){
+@container (min-width:2560px){
   .puppet-shell{max-width:2400px;margin:0 auto;padding:24px;gap:24px;grid-template-columns:minmax(600px,1.2fr) minmax(440px,.8fr)}
   .puppet-heading{font-size:32px}
   .puppet-subtitle{font-size:18px}
@@ -55,3 +57,13 @@
   .puppet-save-fields input{font-size:18px;padding:10px 14px}
   .puppet-status{font-size:18px}
 }
+
+.puppet-control input[type=range]{width:100%;min-width:0;margin:0}
+
+/* Keep controls legible under Desktop's dark theme. */
+.puppet-view .puppet-shell button,.puppet-view .puppet-shell select,.puppet-view .puppet-shell input:not([type=range]){
+  color:#241f2e;background:#fff;border:1px solid #77648d
+}
+.puppet-view .puppet-shell button:enabled:hover{background:#e3dcfa}
+.puppet-view .puppet-shell button:disabled{color:#51465d;background:#e2ddea;opacity:1}
+.puppet-view .puppet-shell .puppet-status{background:#f1edf7;color:#241f2e}

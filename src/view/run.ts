@@ -110,7 +110,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<{eleme
   stage.append(canvas);
 
   const side = make('div', 'puppet-side');
-  const riveNote = make('p', 'puppet-rive-pending', 'Development face preview — final expression-puppet.riv artwork is pending.');
+  const hint = make('p', 'puppet-subtitle', 'Drag the eyes or use the sliders to copy the target. Choose Match pose to score.');
   const challengeLabel = make('label', '', 'Challenge ');
   const challengeSelect = doc.createElement('select');
   challengeSelect.setAttribute('aria-label', 'Expression challenge');
@@ -219,7 +219,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<{eleme
   const status = make('div', 'puppet-status app-status');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
-  side.append(riveNote, challengeLabel, target, score, controls, slots, settings, help, saveDetails, warning);
+  side.append(hint, challengeLabel, target, score, controls, slots, settings, help, saveDetails, warning);
   shell.append(header, stage, side, status);
   element.append(shell);
 
