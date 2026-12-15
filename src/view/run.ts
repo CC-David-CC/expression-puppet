@@ -1,3 +1,4 @@
+import {bindGameWorkspace} from './game-workspace.js';
 import {SynthAudio} from '../audio/synth.js';
 import {
   CHALLENGES,
@@ -22,6 +23,7 @@ interface FileContext {
 }
 
 interface Host {
+  session?(): unknown;
   signal: AbortSignal;
   w?: {
     title?: string;
@@ -36,7 +38,9 @@ interface Host {
     confirm(message: string, options: {title?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean; signal?: AbortSignal}): Promise<boolean>;
   };
   storage: {
-    signedInSubject(): string;
+    signedInSubject(): string | null;
+    workspaceOwner?(): string | null;
+    workspaceMirrorContext?(): ReturnType<Host['storage']['mirrorFileContext']>;
     mirrorFileContext(): Promise<FileContext>;
     pickFile(options: {extensions: string[]; signal?: AbortSignal}): Promise<string | null>;
     pickFolder(options: {signal?: AbortSignal}): Promise<string | null>;
@@ -54,7 +58,8 @@ const PARAMETERS: Array<{key: keyof RigValues; label: string; min: number; max: 
 export async function startView(host: Host, signal: AbortSignal): Promise<{element: HTMLElement; dispose(): void}> {
   const doc = document;
   const {make, textButton, appInput} = host.ui;
-  const owner = host.w?.launchContext?.owner || host.storage.signedInSubject();
+  const gameFiles = bindGameWorkspace(host);
+  const owner = gameFiles.owner;
   const windowState = host.w?.expressionPuppet ?? {dirty: false};
   if (host.w) {
     host.w.expressionPuppet = windowState;
@@ -218,7 +223,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<{eleme
   shell.append(header, stage, side, status);
   element.append(shell);
 
-  const valid = () => !disposed && !signal.aborted && element.isConnected && owner === host.storage.signedInSubject();
+  const valid = () => !disposed && !signal.aborted && element.isConnected && gameFiles.valid();
   const announce = (text: string) => {
     if (valid()) status.textContent = text;
   };
@@ -321,7 +326,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<{eleme
     try {
       const selected = await host.storage.pickFolder({signal});
       if (selected === null || !valid()) return;
-      const context = await host.storage.mirrorFileContext();
+      const context = await gameFiles.fileContext();
       if (!valid() || !context.valid()) return;
       path.value = context.path((selected === '/' ? '' : selected) + '/' +
         context.name(path.value.split('/').pop() || 'Expression Puppet.game.json'));
@@ -368,7 +373,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<{eleme
     const text = encodeSave(session);
     const requested = path.value;
     try {
-      const context = await host.storage.mirrorFileContext();
+      const context = await gameFiles.fileContext();
       const filePath = context.path(requested);
       if (!filePath.toLowerCase().endsWith('.game.json')) throw Error('Use a .game.json file name.');
       let expected: string | null = null;
@@ -406,7 +411,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<{eleme
         ? 'Saved on this device with conflicting copies. Resolve them in Files.'
         : newer
           ? 'Puppet project saved to My files; newer edits remain unsaved.'
-          : 'Puppet project saved to My files; syncing with the server.');
+          : gameFiles.temporary ? 'Saved in this tab. Download the file from Files to keep a copy.' : 'Puppet project saved to My files; syncing with the server.');
     } catch (error) {
       announce('Could not save puppet project: ' + (error instanceof Error ? error.message : 'unknown error'));
     } finally {
@@ -431,7 +436,7 @@ export async function startView(host: Host, signal: AbortSignal): Promise<{eleme
       if (revision !== before || encodeSave(session) !== snapshot) throw Error('The puppet changed while confirming; try again.');
       const choice = selected || await host.storage.pickFile({extensions: ['.json'], signal});
       if (!choice || !valid()) return;
-      const context = await host.storage.mirrorFileContext();
+      const context = await gameFiles.fileContext();
       const filePath = context.path(choice);
       const file = await context.files.read(filePath);
       if (!valid() || !context.valid()) return;
